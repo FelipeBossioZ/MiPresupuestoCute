@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold" style="color: #4a148c;">📝 Historial de Movimientos</h2>
+    <a href="/nuevo" class="btn btn-gradient shadow-sm">
+        <i class="bi bi-plus-lg"></i> Nuevo Manual
+    </a>
+</div>
+
+<div class="card p-4 mb-4 border-0 shadow-sm" style="background-color: #f8f9fa;">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="small text-muted fw-bold">Buscar</label>
+            <input type="text" name="buscar" class="form-control" placeholder="Concepto o Detalle..." value="{{ filtros.get('buscar', '') }}">
+        </div>
+        
+        <div class="col-md-2">
+            <label class="small text-muted fw-bold">Tipo</label>
+            <select name="tipo" class="form-select">
+                <option value="TODOS">Todos</option>
+                <option value="INGRESO" {{ 'selected' if filtros.get('tipo') == 'INGRESO' else '' }}>💰 Ingresos</option>
+                <option value="EGRESO" {{ 'selected' if filtros.get('tipo') == 'EGRESO' else '' }}>💸 Egresos</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="small text-muted fw-bold">Centro</label>
+            <select name="centro" class="form-select">
+                <option value="TODOS">Todos</option>
+                <option value="OFICINA" {{ 'selected' if filtros.get('centro') == 'OFICINA' else '' }}>🏢 Oficina</option>
+                <option value="GTFF" {{ 'selected' if filtros.get('centro') == 'GTFF' else '' }}>🎀 GTFF</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="small text-muted fw-bold">Rubro</label>
+            <select name="rubro" class="form-select">
+                <option value="TODOS">Todos</option>
+                {% for r in rubros %}
+                <option value="{{ r.id }}" {{ 'selected' if filtros.get('rubro') == r.id|string else '' }}>
+                    {{ r.codigo_oficial }} - {{ r.nombre[:25] }}...
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="small text-muted fw-bold">Ordenar</label>
+            <select name="orden" class="form-select text-primary fw-bold">
+                <option value="fecha_desc" {{ 'selected' if filtros.get('orden') == 'fecha_desc' else '' }}>📅 Recientes</option>
+                <option value="monto_desc" {{ 'selected' if filtros.get('orden') == 'monto_desc' else '' }}>💰 Mayor $$</option>
+                <option value="desc_asc" {{ 'selected' if filtros.get('orden') == 'desc_asc' else '' }}>abc Nombre</option>
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex gap-2 align-items-end">
+            <button type="submit" formaction="/movimientos" class="btn btn-primary w-100 fw-bold" style="background-color: #7b1fa2; border: none;">🔍 Ver</button>
+            <button type="submit" formaction="/exportar_excel" class="btn btn-success w-100 fw-bold">📥 Excel</button>
+            <a href="/movimientos" class="btn btn-outline-secondary">❌</a>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4 border-0 shadow">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr class="text-muted text-uppercase small">
+                    <th>Fecha</th>
+                    <th>Centro</th>
+                    <th>Concepto (Rubro)</th>
+                    <th>Detalle Específico</th> <th class="text-end">Monto</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in movimientos.items %}
+                <tr>
+                    <td class="text-muted ps-3">{{ m.fecha.strftime('%d-%m-%Y') }}</td>
+                    <td>
+                        {% if m.centro_costo == 'GTFF' %}
+                            <span class="badge rounded-pill bg-warning text-dark">GTFF</span>
+                        {% else %}
+                            <span class="badge rounded-pill bg-light text-dark border">Oficina</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fw-bold" style="color: #7b1fa2;">{{ m.rubro.codigo_oficial }}</span>
+                        <small class="d-block text-muted">{{ m.rubro.nombre }}</small>
+                    </td>
+                    <td>
+                        <span class="text-dark">{{ m.detalle }}</span>
+                        <br>
+                        <small class="text-muted fst-italic">{{ m.descripcion }}</small>
+                    </td>
+                    <td class="text-end fw-bold {{ 'text-success' if m.tipo == 'INGRESO' else 'text-danger' }}">
+                        {{ '+' if m.tipo == 'INGRESO' else '-' }} ${{ "{:,.0f}".format(m.monto) }}
+                    </td>
+                    <td class="text-center">
+                        <a href="/editar/{{ m.id }}" class="btn btn-sm btn-outline-primary border-0">✏️</a>
+                        <a href="/eliminar/{{ m.id }}" class="btn btn-sm btn-outline-danger border-0 ms-1" onclick="return confirm('¿Borrar?');">🗑️</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center p-5 text-muted">🍃 Sin resultados</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-center mt-3">
+        {% if movimientos.has_prev %}<a href="{{ url_for('listar_movimientos', page=movimientos.prev_num, **request.args) }}" class="btn btn-secondary-cute me-2">Anterior</a>{% endif %}
+        {% if movimientos.has_next %}<a href="{{ url_for('listar_movimientos', page=movimientos.next_num, **request.args) }}" class="btn btn-secondary-cute">Siguiente</a>{% endif %}
+    </div>
+</div>
+{% endblock %}

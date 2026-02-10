@@ -1,0 +1,32 @@
+# --- Python y Archivos Compilados ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- Base de Datos (¡SÚPER IMPORTANTE!) ---
+# Ignoramos la base de datos para no publicar tus gastos reales en internet.
+*.db
+finanzas_inteligentes.db
+instance/
+
+# --- Entornos Virtuales (Si usas alguno) ---
+venv/
+env/
+.env
+
+# --- Archivos Excel y Cargas ---
+# Ignoramos los reportes que generas para no llenar el repo de basura
+Reporte_*.xlsx
+# Ignoramos la carpeta de subidas temporales si existe
+uploads/
+# Ignoramos archivos temporales de Excel (los que empiezan con ~$)
+~$*.xlsx
+
+# --- Configuración del Editor (Opcional) ---
+.vscode/
+.idea/
+.DS_Store
+
+# --- Nota: ---
+# Mantenemos 'codigos.csv' y 'requirements.txt' porque esos SÍ los necesitamos.

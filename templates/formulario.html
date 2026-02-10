@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-5 shadow">
+            <h3 class="fw-bold mb-4 text-center">{{ accion }} Movimiento</h3>
+            
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="fw-bold small">Fecha</label>
+                    <input type="date" name="fecha" class="form-control" value="{{ mov.fecha if mov else '' }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="fw-bold small">Centro de Costo</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="centro" value="OFICINA" {{ 'checked' if not mov or mov.centro_costo == 'OFICINA' else '' }}>
+                            <label class="form-check-label">🏢 Oficina</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="centro" value="GTFF" {{ 'checked' if mov and mov.centro_costo == 'GTFF' else '' }}>
+                            <label class="form-check-label">🎀 GTFF</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Rubro (Categoría)</label>
+                    <select name="rubro" class="form-select" required>
+                        {% for r in rubros %}
+                        <option value="{{ r.id }}" {{ 'selected' if mov and mov.rubro_id == r.id else '' }}>
+                            {{ r.codigo_oficial }} - {{ r.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Concepto General</label>
+                    <input type="text" name="descripcion" class="form-control" value="{{ mov.descripcion if mov else '' }}" placeholder="Ej: Pago Servicios" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small text-primary">Detalle Específico (Observación)</label>
+                    <textarea name="detalle" class="form-control" rows="2" placeholder="Ej: Factura EPM Marzo Casa">{{ mov.detalle if mov else '' }}</textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="fw-bold small">Monto ($)</label>
+                    <input type="number" step="0.01" name="monto" class="form-control form-control-lg" value="{{ mov.monto if mov else '' }}" required>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-gradient btn-lg">Guardar</button>
+                    <a href="/movimientos" class="btn btn-light">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

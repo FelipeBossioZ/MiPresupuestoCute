@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <div class="card p-5">
+            <h3 class="mb-3">💸 Registrar Gasto</h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" name="fecha" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Rubro (Categoría)</label>
+                    <select name="rubro" class="form-select" required>
+                        {% for r in rubros %}
+                        <option value="{{ r.id }}">{{ r.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" name="descripcion" class="form-control" placeholder="Ej: Compra de tintas" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Monto ($)</label>
+                    <input type="number" step="0.01" name="monto" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-custom w-100">Guardar Gasto</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card p-4">
+            <h4>Últimos Gastos Registrados</h4>
+            <table class="table table-sm mt-3">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Rubro</th>
+                        <th>Desc.</th>
+                        <th>Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for g in gastos %}
+                    <tr>
+                        <td>{{ g.fecha.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="badge bg-secondary" style="background-color: #d1c4e9 !important; color: #4a148c;">{{ g.rubro.nombre }}</span></td>
+                        <td>{{ g.descripcion }}</td>
+                        <td>${{ "{:,.0f}".format(g.monto) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
