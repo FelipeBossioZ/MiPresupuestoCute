@@ -3,13 +3,13 @@
 {% block content %}
 <div class="row">
     <div class="col-12 text-center mb-4">
-        <h2 class="fw-bold" style="color: #4a148c;">🧠 Cerebro del Sistema</h2>
-        <p class="text-muted">Aquí decides qué es un gasto real y qué es solo un "favor" o "puente".</p>
-        
+        <h2 class="fw-bold" style="color: #4a148c;">Cerebro del Sistema</h2>
+        <p class="text-muted">Aqui decides que es un gasto real y que es solo un "favor" o "puente".</p>
+
         <div class="btn-group shadow-sm">
-            <a href="/configurar_rubros?filtro=TODOS" class="btn {{ 'btn-gradient' if filtro_actual == 'TODOS' else 'btn-light' }}">Todos</a>
-            <a href="/configurar_rubros?filtro=REALES" class="btn {{ 'btn-gradient' if filtro_actual == 'REALES' else 'btn-light' }}">Solo Reales</a>
-            <a href="/configurar_rubros?filtro=PUENTES" class="btn {{ 'btn-gradient' if filtro_actual == 'PUENTES' else 'btn-light' }}">Solo Puentes/Traslados</a>
+            <a href="{{ url_for('rubros.configurar', filtro='TODOS') }}" class="btn {{ 'btn-gradient' if filtro_actual == 'TODOS' else 'btn-light' }}">Todos</a>
+            <a href="{{ url_for('rubros.configurar', filtro='REALES') }}" class="btn {{ 'btn-gradient' if filtro_actual == 'REALES' else 'btn-light' }}">Solo Reales</a>
+            <a href="{{ url_for('rubros.configurar', filtro='PUENTES') }}" class="btn {{ 'btn-gradient' if filtro_actual == 'PUENTES' else 'btn-light' }}">Solo Puentes/Traslados</a>
         </div>
     </div>
 </div>
@@ -19,9 +19,9 @@
         <table class="table table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>Código</th>
+                    <th>Codigo</th>
                     <th>Concepto (Rubro)</th>
-                    <th class="text-center">¿Es Real?</th>
+                    <th class="text-center">Es Real?</th>
                     <th style="width: 150px;">Meta Mensual</th>
                     <th class="text-center">Acciones</th>
                 </tr>
@@ -29,10 +29,11 @@
             <tbody>
                 {% for r in rubros %}
                 <tr class="{{ 'table-warning' if not r.es_real else '' }}">
-                    <form method="POST" action="/configurar_rubros">
+                    <form method="POST" action="{{ url_for('rubros.configurar') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="accion" value="actualizar">
                         <input type="hidden" name="id" value="{{ r.id }}">
-                        
+
                         <td class="fw-bold text-muted">{{ r.codigo_oficial }}</td>
                         <td>
                             {{ r.nombre }}
@@ -40,12 +41,12 @@
                                 <span class="badge bg-secondary ms-2">Puente / No Operativo</span>
                             {% endif %}
                         </td>
-                        
+
                         <td class="text-center">
                             <div class="form-check form-switch d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" name="es_real" 
+                                <input class="form-check-input" type="checkbox" name="es_real"
                                        style="width: 50px; height: 25px;"
-                                       {{ 'checked' if r.es_real else '' }} 
+                                       {{ 'checked' if r.es_real else '' }}
                                        onchange="this.form.submit()">
                             </div>
                         </td>
@@ -53,15 +54,18 @@
                         <td>
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text">$</span>
-                                <input type="number" name="monto" class="form-control" 
+                                <input type="number" name="monto" class="form-control"
                                        value="{{ r.presupuesto_mensual }}">
-                                <button class="btn btn-outline-secondary" type="submit">💾</button>
+                                <button class="btn btn-outline-secondary" type="submit">
+                                    <i class="bi bi-floppy"></i>
+                                </button>
                             </div>
                         </td>
                     </form>
 
                     <td class="text-center">
-                        <form method="POST" action="/configurar_rubros" onsubmit="return confirm('¡PELIGRO! ☠️\n\n¿Estás segura de que quieres borrar TODOS los movimientos de {{ r.nombre }}?\n\nEsto borrará cientos de registros de un solo golpe.');">
+                        <form method="POST" action="{{ url_for('rubros.configurar') }}" onsubmit="return confirm('PELIGRO!\n\nEstas segura de que quieres borrar TODOS los movimientos de {{ r.nombre }}?\n\nEsto borrara cientos de registros de un solo golpe.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="accion" value="eliminar_todo">
                             <input type="hidden" name="id_borrar" value="{{ r.id }}">
                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Borrar TODOS los gastos de este rubro">

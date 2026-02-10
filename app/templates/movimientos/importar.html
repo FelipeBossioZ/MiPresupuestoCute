@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card p-5 text-center shadow-sm">
+            <h2 class="mb-4" style="color: var(--text-dark);">Importar Excel Mensual</h2>
+            <p class="text-muted mb-4">
+                Sube aqui el archivo. Si falta algun codigo, te avisare.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data" class="d-grid gap-3 col-md-6 mx-auto">
+                {{ formulario.hidden_tag() }}
+                <div class="mb-3">
+                    {{ formulario.archivo(class="form-control form-control-lg", accept=".xlsx, .xls") }}
+                    {% for error in formulario.archivo.errors %}
+                        <small class="text-danger d-block">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-gradient btn-lg">Procesar Archivo</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

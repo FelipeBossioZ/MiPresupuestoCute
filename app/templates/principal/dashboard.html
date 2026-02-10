@@ -3,7 +3,7 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-12 text-center">
-        <h2 class="fw-bold" style="color: var(--primary-color);">📊 Visión General</h2>
+        <h2 class="fw-bold" style="color: var(--text-dark);">Vision General</h2>
         <p class="text-muted">Hoy es {{ fecha.strftime('%d de %B') }}</p>
     </div>
 </div>
@@ -22,7 +22,7 @@
         <div class="card p-4 h-100 border-0 shadow" style="background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%); color: white;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h5 class="mb-0">💼 Gastos Operativos Reales</h5>
+                    <h5 class="mb-0">Gastos Operativos Reales</h5>
                     <small style="opacity: 0.8;">Sin contar "puentes" ni traslados</small>
                 </div>
                 <h1 class="fw-bold mb-0">${{ "{:,.0f}".format(operativo) }}</h1>
@@ -32,16 +32,16 @@
 
     <div class="col-md-4">
         <div class="card p-4 h-100 border-warning border-2 shadow-sm">
-            <h5 class="text-warning fw-bold">🎀 Gastos GTFF</h5>
+            <h5 class="text-warning fw-bold">Gastos GTFF</h5>
             <h2 class="fw-bold">${{ "{:,.0f}".format(gtff) }}</h2>
-            <small class="text-muted">Consumo personal del dueño</small>
+            <small class="text-muted">Consumo personal del dueno</small>
         </div>
     </div>
 </div>
 
 <div class="row">
     <div class="col-md-7">
-        <h4 class="mb-3 fw-bold text-muted">🚨 Semáforo de Gastos</h4>
+        <h4 class="mb-3 fw-bold text-muted">Semaforo de Gastos</h4>
         {% if alertas %}
         <div class="row g-3">
             {% for a in alertas %}
@@ -49,7 +49,15 @@
                 <div class="card p-3 h-100 shadow-sm border-start border-4 border-{{ 'danger' if a.estado == 'rojo' else 'warning' if a.estado == 'amarillo' else 'success' }}">
                     <div class="d-flex justify-content-between">
                         <span class="fw-bold">{{ a.nombre }}</span>
-                        <span>{{ '🔴' if a.estado == 'rojo' else '🟡' if a.estado == 'amarillo' else '🟢' }}</span>
+                        <span>
+                            {% if a.estado == 'rojo' %}
+                                <i class="bi bi-circle-fill text-danger"></i>
+                            {% elif a.estado == 'amarillo' %}
+                                <i class="bi bi-circle-fill text-warning"></i>
+                            {% else %}
+                                <i class="bi bi-circle-fill text-success"></i>
+                            {% endif %}
+                        </span>
                     </div>
                     <h4 class="mt-2">${{ "{:,.0f}".format(a.gastado) }}</h4>
                     <div class="progress" style="height: 5px;">
@@ -61,14 +69,14 @@
             {% endfor %}
         </div>
         {% else %}
-            <div class="alert alert-light border">Configura metas en rubros "Reales" para ver alertas aquí.</div>
+            <div class="alert alert-light border">Configura metas en rubros "Reales" para ver alertas aqui.</div>
         {% endif %}
     </div>
 
     <div class="col-md-5">
         <div class="card shadow-sm border-0 h-100">
             <div class="card-header bg-white py-3">
-                <h5 class="mb-0 fw-bold text-secondary">🌉 Análisis de "Puentes"</h5>
+                <h5 class="mb-0 fw-bold text-secondary">Analisis de "Puentes"</h5>
                 <small class="text-muted">Dinero movido por cuenta de terceros o traslados</small>
             </div>
             <div class="card-body p-0">
