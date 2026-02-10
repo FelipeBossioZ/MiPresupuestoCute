@@ -24,11 +24,15 @@ def crear_app(nombre_config: str | None = None) -> Flask:
     from app.blueprints.principal import principal_bp
     from app.blueprints.movimientos import movimientos_bp
     from app.blueprints.rubros import rubros_bp
+    from app.blueprints.cuentas_pagar import cuentas_pagar_bp
+    from app.blueprints.cuentas_cobrar import cuentas_cobrar_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(principal_bp)
     app.register_blueprint(movimientos_bp)
     app.register_blueprint(rubros_bp)
+    app.register_blueprint(cuentas_pagar_bp)
+    app.register_blueprint(cuentas_cobrar_bp)
 
     # Comandos CLI
     _registrar_comandos(app)
