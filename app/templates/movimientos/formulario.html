@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-5 shadow">
+            <h3 class="fw-bold mb-4 text-center">{{ accion }} Movimiento</h3>
+
+            <form method="POST">
+                {{ formulario.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Fecha</label>
+                    {{ formulario.fecha(class="form-control") }}
+                    {% for error in formulario.fecha.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Centro de Costo</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="centro" value="OFICINA"
+                                {{ 'checked' if formulario.centro.data == 'OFICINA' or not formulario.centro.data else '' }}>
+                            <label class="form-check-label">Oficina</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="centro" value="GTFF"
+                                {{ 'checked' if formulario.centro.data == 'GTFF' else '' }}>
+                            <label class="form-check-label">GTFF</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Rubro (Categoria)</label>
+                    {{ formulario.rubro(class="form-select") }}
+                    {% for error in formulario.rubro.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Concepto General</label>
+                    {{ formulario.descripcion(class="form-control", placeholder="Ej: Pago Servicios") }}
+                    {% for error in formulario.descripcion.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small text-primary">Detalle Especifico (Observacion)</label>
+                    {{ formulario.detalle(class="form-control", rows="2", placeholder="Ej: Factura EPM Marzo Casa") }}
+                    {% for error in formulario.detalle.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="fw-bold small">Monto ($)</label>
+                    {{ formulario.monto(class="form-control form-control-lg", step="0.01") }}
+                    {% for error in formulario.monto.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-gradient btn-lg">Guardar</button>
+                    <a href="{{ url_for('movimientos.listar') }}" class="btn btn-light">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

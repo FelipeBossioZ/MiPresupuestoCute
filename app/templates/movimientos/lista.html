@@ -2,8 +2,8 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="fw-bold" style="color: #4a148c;">📝 Historial de Movimientos</h2>
-    <a href="/nuevo" class="btn btn-gradient shadow-sm">
+    <h2 class="fw-bold" style="color: #4a148c;">Historial de Movimientos</h2>
+    <a href="{{ url_for('movimientos.nuevo') }}" class="btn btn-gradient shadow-sm">
         <i class="bi bi-plus-lg"></i> Nuevo Manual
     </a>
 </div>
@@ -14,13 +14,13 @@
             <label class="small text-muted fw-bold">Buscar</label>
             <input type="text" name="buscar" class="form-control" placeholder="Concepto o Detalle..." value="{{ filtros.get('buscar', '') }}">
         </div>
-        
+
         <div class="col-md-2">
             <label class="small text-muted fw-bold">Tipo</label>
             <select name="tipo" class="form-select">
                 <option value="TODOS">Todos</option>
-                <option value="INGRESO" {{ 'selected' if filtros.get('tipo') == 'INGRESO' else '' }}>💰 Ingresos</option>
-                <option value="EGRESO" {{ 'selected' if filtros.get('tipo') == 'EGRESO' else '' }}>💸 Egresos</option>
+                <option value="INGRESO" {{ 'selected' if filtros.get('tipo') == 'INGRESO' else '' }}>Ingresos</option>
+                <option value="EGRESO" {{ 'selected' if filtros.get('tipo') == 'EGRESO' else '' }}>Egresos</option>
             </select>
         </div>
 
@@ -28,8 +28,8 @@
             <label class="small text-muted fw-bold">Centro</label>
             <select name="centro" class="form-select">
                 <option value="TODOS">Todos</option>
-                <option value="OFICINA" {{ 'selected' if filtros.get('centro') == 'OFICINA' else '' }}>🏢 Oficina</option>
-                <option value="GTFF" {{ 'selected' if filtros.get('centro') == 'GTFF' else '' }}>🎀 GTFF</option>
+                <option value="OFICINA" {{ 'selected' if filtros.get('centro') == 'OFICINA' else '' }}>Oficina</option>
+                <option value="GTFF" {{ 'selected' if filtros.get('centro') == 'GTFF' else '' }}>GTFF</option>
             </select>
         </div>
 
@@ -48,16 +48,16 @@
         <div class="col-md-2">
             <label class="small text-muted fw-bold">Ordenar</label>
             <select name="orden" class="form-select text-primary fw-bold">
-                <option value="fecha_desc" {{ 'selected' if filtros.get('orden') == 'fecha_desc' else '' }}>📅 Recientes</option>
-                <option value="monto_desc" {{ 'selected' if filtros.get('orden') == 'monto_desc' else '' }}>💰 Mayor $$</option>
-                <option value="desc_asc" {{ 'selected' if filtros.get('orden') == 'desc_asc' else '' }}>abc Nombre</option>
+                <option value="fecha_desc" {{ 'selected' if filtros.get('orden') == 'fecha_desc' else '' }}>Recientes</option>
+                <option value="monto_desc" {{ 'selected' if filtros.get('orden') == 'monto_desc' else '' }}>Mayor $$</option>
+                <option value="desc_asc" {{ 'selected' if filtros.get('orden') == 'desc_asc' else '' }}>Nombre</option>
             </select>
         </div>
 
         <div class="col-md-4 d-flex gap-2 align-items-end">
-            <button type="submit" formaction="/movimientos" class="btn btn-primary w-100 fw-bold" style="background-color: #7b1fa2; border: none;">🔍 Ver</button>
-            <button type="submit" formaction="/exportar_excel" class="btn btn-success w-100 fw-bold">📥 Excel</button>
-            <a href="/movimientos" class="btn btn-outline-secondary">❌</a>
+            <button type="submit" formaction="{{ url_for('movimientos.listar') }}" class="btn btn-primary w-100 fw-bold" style="background-color: #7b1fa2; border: none;"><i class="bi bi-search"></i> Ver</button>
+            <button type="submit" formaction="{{ url_for('movimientos.exportar') }}" class="btn btn-success w-100 fw-bold"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+            <a href="{{ url_for('movimientos.listar') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
         </div>
     </form>
 </div>
@@ -70,7 +70,8 @@
                     <th>Fecha</th>
                     <th>Centro</th>
                     <th>Concepto (Rubro)</th>
-                    <th>Detalle Específico</th> <th class="text-end">Monto</th>
+                    <th>Detalle Especifico</th>
+                    <th class="text-end">Monto</th>
                     <th class="text-center">Acciones</th>
                 </tr>
             </thead>
@@ -98,19 +99,30 @@
                         {{ '+' if m.tipo == 'INGRESO' else '-' }} ${{ "{:,.0f}".format(m.monto) }}
                     </td>
                     <td class="text-center">
-                        <a href="/editar/{{ m.id }}" class="btn btn-sm btn-outline-primary border-0">✏️</a>
-                        <a href="/eliminar/{{ m.id }}" class="btn btn-sm btn-outline-danger border-0 ms-1" onclick="return confirm('¿Borrar?');">🗑️</a>
+                        <a href="{{ url_for('movimientos.editar', id=m.id) }}" class="btn btn-sm btn-outline-primary border-0">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ url_for('movimientos.eliminar', id=m.id) }}" style="display:inline;" onsubmit="return confirm('Borrar este movimiento?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger border-0 ms-1">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="6" class="text-center p-5 text-muted">🍃 Sin resultados</td></tr>
+                <tr><td colspan="6" class="text-center p-5 text-muted">Sin resultados</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
     <div class="d-flex justify-content-center mt-3">
-        {% if movimientos.has_prev %}<a href="{{ url_for('listar_movimientos', page=movimientos.prev_num, **request.args) }}" class="btn btn-secondary-cute me-2">Anterior</a>{% endif %}
-        {% if movimientos.has_next %}<a href="{{ url_for('listar_movimientos', page=movimientos.next_num, **request.args) }}" class="btn btn-secondary-cute">Siguiente</a>{% endif %}
+        {% if movimientos.has_prev %}
+            <a href="{{ url_for('movimientos.listar', page=movimientos.prev_num, **filtros) }}" class="btn btn-secondary-cute me-2">Anterior</a>
+        {% endif %}
+        {% if movimientos.has_next %}
+            <a href="{{ url_for('movimientos.listar', page=movimientos.next_num, **filtros) }}" class="btn btn-secondary-cute">Siguiente</a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}
