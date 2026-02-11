@@ -20,7 +20,15 @@
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav ms-auto align-items-center">
         <li class="nav-item"><a class="nav-link" href="{{ url_for('principal.dashboard') }}">Tablero</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('principal.panel_alertas') }}"><i class="bi bi-bell"></i> Alertas</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('movimientos.listar') }}">Movimientos</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Cuentas</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('cuentas_pagar.listar') }}"><i class="bi bi-credit-card text-danger"></i> Por Pagar</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('cuentas_cobrar.listar') }}"><i class="bi bi-cash-coin text-success"></i> Por Cobrar</a></li>
+          </ul>
+        </li>
         <li class="nav-item ms-2"><a class="btn btn-gradient btn-sm" href="{{ url_for('movimientos.importar') }}">Importar Excel</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('rubros.configurar') }}">Clasificar & Metas</a></li>
         <li class="nav-item ms-3">

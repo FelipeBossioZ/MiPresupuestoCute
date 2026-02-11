@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-5 shadow">
+            <h3 class="fw-bold mb-4 text-center">{{ accion }} Cuenta por Pagar</h3>
+
+            <form method="POST">
+                {{ formulario.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Proveedor</label>
+                    {{ formulario.proveedor(class="form-control", placeholder="Ej: EPM, Tigo, Imprenta XYZ") }}
+                    {% for error in formulario.proveedor.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Concepto / No. Factura</label>
+                    {{ formulario.concepto(class="form-control", placeholder="Ej: Factura #12345 - Servicio Energia") }}
+                    {% for error in formulario.concepto.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Monto ($)</label>
+                    {{ formulario.monto(class="form-control form-control-lg", step="0.01") }}
+                    {% for error in formulario.monto.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold small">Fecha de Emision</label>
+                        {{ formulario.fecha_emision(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold small text-danger">Fecha de Vencimiento</label>
+                        {{ formulario.fecha_vencimiento(class="form-control") }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold small">Rubro (opcional)</label>
+                    {{ formulario.rubro(class="form-select") }}
+                </div>
+
+                <div class="mb-4">
+                    <label class="fw-bold small">Notas</label>
+                    {{ formulario.notas(class="form-control", rows="2", placeholder="Notas adicionales...") }}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-gradient btn-lg">Guardar</button>
+                    <a href="{{ url_for('cuentas_pagar.listar') }}" class="btn btn-light">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

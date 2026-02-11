@@ -96,4 +96,41 @@
         </div>
     </div>
 </div>
+
+<!-- Resumen de Cuentas por Pagar / Cobrar -->
+{% if resumen_cuentas.cantidad_por_pagar > 0 or resumen_cuentas.cantidad_por_cobrar > 0 %}
+<div class="row mt-5 g-3">
+    <div class="col-12">
+        <h4 class="mb-3 fw-bold text-muted"><i class="bi bi-bell"></i> Cuentas Pendientes</h4>
+    </div>
+    <div class="col-md-4">
+        <a href="{{ url_for('cuentas_pagar.listar') }}" class="card p-3 border-0 shadow-sm text-decoration-none border-start border-4 border-danger {{ 'bg-danger bg-opacity-10' if resumen_cuentas.vencidas_pagar > 0 else '' }}">
+            <h6 class="text-muted small text-uppercase">Por Pagar</h6>
+            <h3 class="fw-bold text-danger">${{ "{:,.0f}".format(resumen_cuentas.total_por_pagar) }}</h3>
+            <small class="text-muted">{{ resumen_cuentas.cantidad_por_pagar }} pendientes</small>
+            {% if resumen_cuentas.vencidas_pagar > 0 %}
+                <br><small class="text-danger fw-bold"><i class="bi bi-exclamation-triangle"></i> {{ resumen_cuentas.vencidas_pagar }} VENCIDAS</small>
+            {% endif %}
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{{ url_for('cuentas_cobrar.listar') }}" class="card p-3 border-0 shadow-sm text-decoration-none border-start border-4 border-success {{ 'bg-danger bg-opacity-10' if resumen_cuentas.vencidas_cobrar > 0 else '' }}">
+            <h6 class="text-muted small text-uppercase">Por Cobrar</h6>
+            <h3 class="fw-bold text-success">${{ "{:,.0f}".format(resumen_cuentas.total_por_cobrar) }}</h3>
+            <small class="text-muted">{{ resumen_cuentas.cantidad_por_cobrar }} pendientes</small>
+            {% if resumen_cuentas.vencidas_cobrar > 0 %}
+                <br><small class="text-danger fw-bold"><i class="bi bi-exclamation-triangle"></i> {{ resumen_cuentas.vencidas_cobrar }} VENCIDAS</small>
+            {% endif %}
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{{ url_for('principal.panel_alertas') }}" class="card p-3 border-0 shadow-sm text-decoration-none border-start border-4 border-warning">
+            <h6 class="text-muted small text-uppercase">Vencen esta semana</h6>
+            <h3 class="fw-bold text-warning">{{ resumen_cuentas.por_vencer_semana_pagar + resumen_cuentas.por_vencer_semana_cobrar }}</h3>
+            <small class="text-muted">{{ resumen_cuentas.por_vencer_semana_pagar }} pagos + {{ resumen_cuentas.por_vencer_semana_cobrar }} cobros</small>
+            <br><small class="fw-bold" style="color: #7b1fa2;">Ver panel de alertas <i class="bi bi-arrow-right"></i></small>
+        </a>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

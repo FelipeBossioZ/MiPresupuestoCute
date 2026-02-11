@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <h2 class="fw-bold" style="color: #4a148c;"><i class="bi bi-bell"></i> Panel de Alertas</h2>
+    <p class="text-muted">Todo lo que necesita tu atencion hoy</p>
+</div>
+
+<!-- Resumen rapido -->
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="card p-3 h-100 border-0 shadow-sm border-start border-4 border-danger">
+            <h6 class="text-muted small text-uppercase">Por Pagar</h6>
+            <h3 class="fw-bold text-danger">${{ "{:,.0f}".format(resumen.total_por_pagar) }}</h3>
+            <small class="text-muted">{{ resumen.cantidad_por_pagar }} pendientes</small>
+            {% if resumen.vencidas_pagar > 0 %}
+                <br><small class="text-danger fw-bold">{{ resumen.vencidas_pagar }} VENCIDAS</small>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 h-100 border-0 shadow-sm border-start border-4 border-success">
+            <h6 class="text-muted small text-uppercase">Por Cobrar</h6>
+            <h3 class="fw-bold text-success">${{ "{:,.0f}".format(resumen.total_por_cobrar) }}</h3>
+            <small class="text-muted">{{ resumen.cantidad_por_cobrar }} pendientes</small>
+            {% if resumen.vencidas_cobrar > 0 %}
+                <br><small class="text-danger fw-bold">{{ resumen.vencidas_cobrar }} VENCIDAS</small>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 h-100 border-0 shadow-sm border-start border-4 border-warning">
+            <h6 class="text-muted small text-uppercase">Vencen esta semana</h6>
+            <h3 class="fw-bold text-warning">{{ resumen.por_vencer_semana_pagar + resumen.por_vencer_semana_cobrar }}</h3>
+            <small class="text-muted">{{ resumen.por_vencer_semana_pagar }} pagos + {{ resumen.por_vencer_semana_cobrar }} cobros</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 h-100 border-0 shadow-sm border-start border-4 border-primary">
+            <h6 class="text-muted small text-uppercase">Balance Neto</h6>
+            {% set balance = resumen.total_por_cobrar - resumen.total_por_pagar %}
+            <h3 class="fw-bold {{ 'text-success' if balance >= 0 else 'text-danger' }}">${{ "{:,.0f}".format(balance) }}</h3>
+            <small class="text-muted">Cobrar - Pagar</small>
+        </div>
+    </div>
+</div>
+
+<!-- Cuentas urgentes -->
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle text-warning"></i> Atencion Inmediata</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="small text-muted text-uppercase">
+                                <th>Tipo</th>
+                                <th>Quien</th>
+                                <th>Concepto</th>
+                                <th class="text-end">Monto</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in urgentes %}
+                            <tr class="{{ 'table-danger' if u.estado == 'VENCIDA' else 'table-warning' if u.estado == 'URGENTE' else '' }}">
+                                <td>
+                                    {% if u.tipo == 'PAGAR' %}
+                                        <span class="badge bg-danger rounded-pill">Pagar</span>
+                                    {% else %}
+                                        <span class="badge bg-success rounded-pill">Cobrar</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">{{ u.contraparte }}</td>
+                                <td><small>{{ u.concepto[:40] }}</small></td>
+                                <td class="text-end fw-bold">${{ "{:,.0f}".format(u.monto) }}</td>
+                                <td>
+                                    {% if u.dias_restantes < 0 %}
+                                        <span class="text-danger fw-bold">Hace {{ -u.dias_restantes }}d</span>
+                                    {% elif u.dias_restantes == 0 %}
+                                        <span class="text-danger fw-bold">HOY</span>
+                                    {% else %}
+                                        <span class="text-warning">En {{ u.dias_restantes }}d</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center p-4 text-muted">Sin cuentas urgentes. Todo en orden.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card border-0 shadow h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history text-info"></i> Antiguedad Cartera</h5>
+                <small class="text-muted">Cuentas por cobrar segun dias vencidas</small>
+            </div>
+            <div class="card-body">
+                {% set total_cartera = cartera.vigente + cartera['1_30_dias'] + cartera['31_60_dias'] + cartera['61_90_dias'] + cartera.mas_90_dias %}
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-success fw-bold">Vigente</span>
+                        <span>${{ "{:,.0f}".format(cartera.vigente) }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" style="width: {{ (cartera.vigente / total_cartera * 100) if total_cartera > 0 else 0 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-info fw-bold">1-30 dias</span>
+                        <span>${{ "{:,.0f}".format(cartera['1_30_dias']) }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info" style="width: {{ (cartera['1_30_dias'] / total_cartera * 100) if total_cartera > 0 else 0 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-warning fw-bold">31-60 dias</span>
+                        <span>${{ "{:,.0f}".format(cartera['31_60_dias']) }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning" style="width: {{ (cartera['31_60_dias'] / total_cartera * 100) if total_cartera > 0 else 0 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-danger fw-bold">61-90 dias</span>
+                        <span>${{ "{:,.0f}".format(cartera['61_90_dias']) }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-danger" style="width: {{ (cartera['61_90_dias'] / total_cartera * 100) if total_cartera > 0 else 0 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-dark fw-bold">+90 dias</span>
+                        <span>${{ "{:,.0f}".format(cartera.mas_90_dias) }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-dark" style="width: {{ (cartera.mas_90_dias / total_cartera * 100) if total_cartera > 0 else 0 }}%"></div>
+                    </div>
+                </div>
+
+                {% if total_cartera == 0 %}
+                    <p class="text-muted text-center mt-3">No hay cartera pendiente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos rapidos -->
+<div class="row mt-4 g-3">
+    <div class="col-md-6">
+        <a href="{{ url_for('cuentas_pagar.nueva') }}" class="card p-4 border-0 shadow-sm text-decoration-none text-center" style="background: linear-gradient(135deg, #e53935, #c62828); color: white; border-radius: 20px;">
+            <h5 class="fw-bold mb-1"><i class="bi bi-plus-circle"></i> Registrar Factura por Pagar</h5>
+            <small style="opacity: 0.8;">No olvides ninguna factura</small>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a href="{{ url_for('cuentas_cobrar.nueva') }}" class="card p-4 border-0 shadow-sm text-decoration-none text-center" style="background: linear-gradient(135deg, #2e7d32, #1b5e20); color: white; border-radius: 20px;">
+            <h5 class="fw-bold mb-1"><i class="bi bi-plus-circle"></i> Registrar Cuenta de Cobro</h5>
+            <small style="opacity: 0.8;">No pierdas cartera</small>
+        </a>
+    </div>
+</div>
+{% endblock %}
